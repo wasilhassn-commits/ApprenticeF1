@@ -1,0 +1,1 @@
+/* Task 2: Design your hardware-agnostic EMA filter interface here. */

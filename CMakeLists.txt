@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-# 1. FreeRTOS POSIX port + SimPort lockstep
+# FreeRTOS POSIX + SimPort lockstep
 add_library(freertos_posix STATIC
     Sim/freertos_posix/croutine.c
     Sim/freertos_posix/event_groups.c
@@ -48,6 +48,7 @@ add_library(sim_mocks STATIC
     Sim/Mocks/mock_cmsis.c
     Sim/Mocks/mock_hal.c
     Sim/Mocks/mock_gpio.c
+    Sim/Mocks/mock_qei.c
 )
 target_include_directories(sim_mocks PUBLIC Sim/Mocks)
 target_link_libraries(sim_mocks PUBLIC freertos_posix)
@@ -56,26 +57,47 @@ target_compile_options(sim_mocks PRIVATE -Wall -Wextra -g -O0)
 # pure C modules
 add_library(app_core STATIC
     App/Src/profiler.c
+    App/Src/telemetry.c
 )
 target_include_directories(app_core PUBLIC App/Inc)
 target_link_libraries(app_core PUBLIC m)
 target_compile_options(app_core PRIVATE -Wall -Wextra -Wshadow -g -O0)
 
+# EMA module (isolated)
+add_library(app_ema STATIC
+    App/Modules/ema/ema.c
+)
+target_include_directories(app_ema PUBLIC App/Modules/ema)
+target_link_libraries(app_ema PUBLIC m)
+target_compile_options(app_ema PRIVATE -Wall -Wextra -Wshadow -Werror -g -O0)
+
+# Encoder driver (isolated)
+add_library(app_encoder STATIC
+    App/Drivers/encoder/encoder.c
+)
+target_include_directories(app_encoder PUBLIC App/Drivers/encoder App/BSP)
+target_link_libraries(app_encoder PRIVATE m)
+target_include_directories(app_encoder PRIVATE Sim/Mocks)
+target_compile_options(app_encoder PRIVATE -Wall -Wextra -Wshadow -Werror -g -O0)
+
+
 # Apprentice application
 add_library(app STATIC
     App/Src/app_main.c
 )
-target_include_directories(app PUBLIC App/Inc)
-target_link_libraries(app PUBLIC app_core freertos_posix sim_mocks)
+target_include_directories(app PUBLIC App/Inc App/BSP)
+target_link_libraries(app PUBLIC app_core app_ema app_encoder freertos_posix sim_mocks)
 target_compile_options(app PRIVATE -Wall -Wextra -g -O0)
 
 # driver stubs
 add_library(sim_stubs STATIC
     Sim/Stubs/sim_gpio_ext.c
     Sim/Stubs/sim_servo.c
+    Sim/Stubs/sim_qei.c
+    Sim/Stubs/sim_uart_tx.c
 )
 target_include_directories(sim_stubs PUBLIC Sim/Stubs)
-target_include_directories(sim_stubs PRIVATE App/Inc Sim Sim/Mocks)
+target_include_directories(sim_stubs PRIVATE App/Inc App/BSP Sim Sim/Mocks)
 target_link_libraries(sim_stubs PUBLIC sim_mocks sim_proto freertos_posix)
 target_compile_options(sim_stubs PRIVATE -Wall -Wextra -g -O0)
 
@@ -113,3 +135,12 @@ if(ENABLE_SANITIZERS)
     target_link_options(test_profiler PRIVATE -fsanitize=address,undefined)
 endif()
 add_test(NAME test_profiler COMMAND test_profiler)
+
+add_executable(test_telemetry tests/test_telemetry.c)
+target_link_libraries(test_telemetry PRIVATE app_core)
+target_compile_options(test_telemetry PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_telemetry PRIVATE -fsanitize=address,undefined)
+    target_link_options(test_telemetry PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_telemetry COMMAND test_telemetry)

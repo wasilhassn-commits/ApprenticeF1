@@ -5,6 +5,9 @@
       "name": "Linux (sim)",
       "includePath": [
         "${workspaceFolder}/App/Inc",
+        "${workspaceFolder}/App/BSP",
+        "${workspaceFolder}/App/Modules/ema",
+        "${workspaceFolder}/App/Drivers/encoder",
         "${workspaceFolder}/Sim",
         "${workspaceFolder}/Sim/Mocks",
         "${workspaceFolder}/Sim/Stubs",
