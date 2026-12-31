@@ -2,16 +2,5 @@
   "cmake.buildDirectory": "${workspaceFolder}/build",
   "cmake.configureArgs": ["-DCMAKE_BUILD_TYPE=Debug"],
   "cmake.exportCompileCommands": true,
-  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-  "ROS2.distro": "jazzy",
-  "python.autoComplete.extraPaths": [
-    "/home/wazilx/ros2_ws/build/my_robot_controller",
-    "/home/wazilx/ros2_ws/install/my_robot_controller/lib/python3.12/site-packages",
-    "/opt/ros/jazzy/lib/python3.12/site-packages"
-  ],
-  "python.analysis.extraPaths": [
-    "/home/wazilx/ros2_ws/build/my_robot_controller",
-    "/home/wazilx/ros2_ws/install/my_robot_controller/lib/python3.12/site-packages",
-    "/opt/ros/jazzy/lib/python3.12/site-packages"
-  ]
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
 }
