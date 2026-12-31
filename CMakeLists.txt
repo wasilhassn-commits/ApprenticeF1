@@ -102,7 +102,7 @@ target_link_libraries(sim_stubs PUBLIC sim_mocks sim_proto freertos_posix)
 target_compile_options(sim_stubs PRIVATE -Wall -Wextra -g -O0)
 
 # Active plant wiring (swap this single line for future scenes/tasks)
-set(SIM_PLANT_SRC Sim/Plants/plant_encoder.c CACHE FILEPATH "Selected sim plant source")
+set(SIM_PLANT_SRC Sim/Plants/plant_arm.c CACHE FILEPATH "Selected sim plant source")
 
 # Simulator executable
 add_executable(sim_app

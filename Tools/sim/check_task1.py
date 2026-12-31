@@ -148,7 +148,11 @@ def run_checks(host: str, port: int) -> int:
                 break
             st = wait_sim_ms(c, 25)
 
-        assert saw_trip, "Arm never tripped +/-60 deg limit switch"
+        assert saw_trip, (
+         f"Arm never tripped +/-60 deg limit switch "
+         f"(last pos={math.degrees(st['joints'][0]['pos']):+.2f} deg, "
+         f"cmd={get_cmd_deg(st)}, led1={bool(st['out_mask'] & 0x2)})"
+     )
         assert retracted, (
             f"Arm failed to retract to 0 deg after limit trip "
             f"(last pos={math.degrees(st['joints'][0]['pos']):+.2f} deg, "
