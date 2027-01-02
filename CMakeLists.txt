@@ -59,6 +59,7 @@ target_compile_options(sim_mocks PRIVATE -Wall -Wextra -g -O0)
 add_library(app_core STATIC
     App/Src/profiler.c
     App/Src/telemetry.c
+    App/Src/cmd_parser.c
 )
 target_include_directories(app_core PUBLIC App/Inc)
 target_link_libraries(app_core PUBLIC m)
@@ -112,7 +113,7 @@ target_link_libraries(sim_stubs PUBLIC sim_mocks sim_proto freertos_posix)
 target_compile_options(sim_stubs PRIVATE -Wall -Wextra -g -O0)
 
 # Active plant wiring (swap this single line for future scenes/tasks)
-set(SIM_PLANT_SRC Sim/Plants/plant_encoder.c CACHE FILEPATH "Selected sim plant source")
+set(SIM_PLANT_SRC Sim/Plants/plant_pid.c CACHE FILEPATH "Selected sim plant source")
 
 # Simulator executable
 add_executable(sim_app
@@ -176,3 +177,20 @@ if(ENABLE_SANITIZERS)
     target_link_options(test_ema PRIVATE -fsanitize=address,undefined)
 endif()
 add_test(NAME test_ema COMMAND test_ema)
+
+add_executable(test_pid tests/test_pid.c)
+target_link_libraries(test_pid PRIVATE app_pid)
+target_compile_options(test_pid PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_pid PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(test_pid PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_pid COMMAND test_pid)
+add_executable(test_cmd_parser tests/test_cmd_parser.c)
+target_link_libraries(test_cmd_parser PRIVATE app_core)
+target_compile_options(test_cmd_parser PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_cmd_parser PRIVATE -fsanitize=address,undefined)
+    target_link_options(test_cmd_parser PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_cmd_parser COMMAND test_cmd_parser)
