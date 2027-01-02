@@ -36,7 +36,7 @@
 #define EMA_ALPHA_VEL       0.20f
 
 #define OVERSPEED_THRESH_DEG_S      400.0f /* raised: step moves are fast */
-#define OVERSPEED_DEBOUNCE_TICKS    2U
+#define OVERSPEED_DEBOUNCE_TICKS    5U
 #define STALE_PROF_VEL_THRESH_DEG_S 5.0f
 #define STALE_ENC_DELTA_DEG         0.20f
 #define STALE_TIMEOUT_S             0.30f
