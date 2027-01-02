@@ -71,6 +71,7 @@ def main() -> None:
     ap.add_argument("--pj-port", type=int, default=9872, help="PlotJuggler UDP Server port")
     ap.add_argument("--fields", default="", help="Comma-separated channel names (e.g. angle,raw_vel,ema_vel)")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--csv", action="store_true", help="CSV output for Serial Studio")
     args = ap.parse_args()
 
     names = [n.strip() for n in args.fields.split(",") if n.strip()]
@@ -85,7 +86,8 @@ def main() -> None:
             for i, v in enumerate(vals):
                 key = names[i] if i < len(names) else f"ch{i}"
                 pkt[key] = v
-            pj_sock.sendto((json.dumps(pkt, separators=(",", ":")) + "\n").encode("utf-8"), pj_dest)
+            line = ",".join(f"{v:.4f}" for v in vals) if args.csv else json.dumps(pkt, separators=(",", ":"))
+            pj_sock.sendto((line + "\n").encode("utf-8"), pj_dest)
         if args.verbose and decoder.bad_checksums != prev_bad:
             print(f"[warn] dropped bad checksum (total={decoder.bad_checksums})", file=sys.stderr)
 
