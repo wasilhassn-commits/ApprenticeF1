@@ -103,7 +103,6 @@ add_library(sim_stubs STATIC
     Sim/Stubs/sim_gpio_ext.c
     Sim/Stubs/sim_servo.c
     Sim/Stubs/sim_motor.c
-    Sim/Stubs/sim_qei.c
     Sim/Stubs/sim_uart_tx.c
     Sim/Stubs/sim_uart_rx.c
 )
@@ -113,12 +112,14 @@ target_link_libraries(sim_stubs PUBLIC sim_mocks sim_proto freertos_posix)
 target_compile_options(sim_stubs PRIVATE -Wall -Wextra -g -O0)
 
 # Active plant wiring (swap this single line for future scenes/tasks)
-set(SIM_PLANT_SRC Sim/Plants/plant_pid.c CACHE FILEPATH "Selected sim plant source")
+set(SIM_PLANT_SRC Sim/Plants/plant_encoder.c CACHE FILEPATH "Selected sim plant source")
 
 # Simulator executable
 add_executable(sim_app
     Sim/sim_main.c
     Sim/sim_bridge.c
+    Sim/Stubs/sim_qei.c
+    tests/sim_plant_uart_stub.c
     ${SIM_PLANT_SRC}
 )
 target_include_directories(sim_app PRIVATE Sim Sim/Mocks Sim/Stubs App/Inc)
@@ -155,3 +156,23 @@ if(ENABLE_SANITIZERS)
     target_link_options(test_telemetry PRIVATE -fsanitize=address,undefined)
 endif()
 add_test(NAME test_telemetry COMMAND test_telemetry)
+
+add_executable(test_encoder tests/test_encoder.c tests/mock_qei_sync.c)
+target_include_directories(test_encoder PRIVATE tests Sim/Mocks)
+target_link_libraries(test_encoder PRIVATE app_encoder m)
+target_compile_options(test_encoder PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_encoder PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(test_encoder PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_encoder COMMAND test_encoder)
+
+add_executable(test_ema tests/test_ema.c)
+target_include_directories(test_ema PRIVATE tests Sim/Mocks)
+target_link_libraries(test_ema PRIVATE app_ema m)
+target_compile_options(test_ema PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_ema PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(test_ema PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_ema COMMAND test_ema)
