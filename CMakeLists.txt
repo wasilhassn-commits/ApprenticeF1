@@ -59,6 +59,7 @@ target_compile_options(sim_mocks PRIVATE -Wall -Wextra -g -O0)
 add_library(app_core STATIC
     App/Src/profiler.c
     App/Src/telemetry.c
+    App/Src/cmd_parser.c
 )
 target_include_directories(app_core PUBLIC App/Inc)
 target_link_libraries(app_core PUBLIC m)
@@ -185,3 +186,11 @@ if(ENABLE_SANITIZERS)
     target_link_options(test_pid PRIVATE -fsanitize=address,undefined)
 endif()
 add_test(NAME test_pid COMMAND test_pid)
+add_executable(test_cmd_parser tests/test_cmd_parser.c)
+target_link_libraries(test_cmd_parser PRIVATE app_core)
+target_compile_options(test_cmd_parser PRIVATE -Wall -Wextra -Wshadow -g -O0)
+if(ENABLE_SANITIZERS)
+    target_compile_options(test_cmd_parser PRIVATE -fsanitize=address,undefined)
+    target_link_options(test_cmd_parser PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME test_cmd_parser COMMAND test_cmd_parser)
