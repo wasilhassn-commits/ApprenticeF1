@@ -123,6 +123,7 @@ static void ControlTask(void *arg)
     float    stale_timer_s = 0.0f;
     uint32_t overspeed_ticks = 0U;
     uint8_t  step = 0U;
+    bool     retracting = false;
 
     PID_Reset(&pid);
     Motor_Init(&motor, &s_htim2, TIM_CHANNEL_1);
@@ -147,7 +148,10 @@ static void ControlTask(void *arg)
         const uint32_t flags = osThreadFlagsWait(FLAG_LIMIT_TRIP, osFlagsWaitAny, 0U);
         const bool tripped = ((flags & osFlagsError) == 0U) &&
                              ((flags & FLAG_LIMIT_TRIP) != 0U);
-        const bool limit = tripped || s_limit_active;
+        if (tripped) {
+            retracting = true; /* stays set after the switch releases */
+        }
+        const bool limit = retracting || s_limit_active;
 
         Cmd_t cmd;
         while (osMessageQueueGet(s_cmd_queue, &cmd, NULL, 0U) == osOK) {
@@ -181,7 +185,10 @@ static void ControlTask(void *arg)
 
             const float prev_setpoint = setpoint;
             setpoint = slew(setpoint, target,
-                            limit ? DEFAULT_RATE_DPS : rate_dps, dt);
+                            limit ? 30.0f : rate_dps, dt);
+            if (setpoint == SAFE_ANGLE) {
+                retracting = false;
+            }
 
             /* Overspeed guard */
             overspeed_ticks = (fabsf(vel) > OVERSPEED_THRESH_DEG_S)
