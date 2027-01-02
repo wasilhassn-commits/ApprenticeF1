@@ -93,7 +93,6 @@ target_compile_options(app PRIVATE -Wall -Wextra -g -O0)
 add_library(sim_stubs STATIC
     Sim/Stubs/sim_gpio_ext.c
     Sim/Stubs/sim_servo.c
-    Sim/Stubs/sim_qei.c
     Sim/Stubs/sim_uart_tx.c
 )
 target_include_directories(sim_stubs PUBLIC Sim/Stubs)
@@ -102,12 +101,13 @@ target_link_libraries(sim_stubs PUBLIC sim_mocks sim_proto freertos_posix)
 target_compile_options(sim_stubs PRIVATE -Wall -Wextra -g -O0)
 
 # Active plant wiring (swap this single line for future scenes/tasks)
-set(SIM_PLANT_SRC Sim/Plants/plant_arm.c CACHE FILEPATH "Selected sim plant source")
+set(SIM_PLANT_SRC Sim/Plants/plant_encoder.c CACHE FILEPATH "Selected sim plant source")
 
 # Simulator executable
 add_executable(sim_app
     Sim/sim_main.c
     Sim/sim_bridge.c
+    Sim/Stubs/sim_qei.c
     ${SIM_PLANT_SRC}
 )
 target_include_directories(sim_app PRIVATE Sim Sim/Mocks Sim/Stubs App/Inc)

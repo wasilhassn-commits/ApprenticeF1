@@ -1,9 +1,18 @@
-/* Task 2: Design your hardware-agnostic EMA filter interface here. *//**
+/**
  * @file    ema.h
  * @brief   First-order Exponential Moving Average (EMA) low-pass filter.
  *
  * Difference equation:
  *   y[n] = alpha * x[n] + (1.0f - alpha) * y[n - 1]
+ * 
+ *  * Units: output has the same unit as the input (deg/s in this app);
+ * alpha is dimensionless.
+ *
+ * Precondition: call EMA_Init() successfully before EMA_Update().
+ *
+ * Overflow assumption: inputs are small enough that the weighted sum stays
+ * within float range. No saturation is applied.
+ *
  *
  * Behavior:
  *  - Pure C module with no HAL, FreeRTOS, QEI, or encoder dependencies.
@@ -27,7 +36,7 @@ extern "C" {
 /** @brief Return status codes for EMA filter operations. */
 typedef enum {
     EMA_OK = 0,               /**< Operation completed successfully. */
-    EMA_ERR_NULL_PTR,         /**< NULL pointer passed for filter or output. */
+    EMA_ERR_NULL_PTR,       /**< NULL filter pointer passed. */
     EMA_ERR_INVALID_ALPHA,    /**< alpha is NaN, Inf, <= 0.0f, or > 1.0f. */
     EMA_ERR_INVALID_INPUT     /**< Input sample x is NaN or Inf (state unchanged). */
 } EMA_Status_t;
