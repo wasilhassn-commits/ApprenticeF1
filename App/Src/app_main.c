@@ -108,7 +108,7 @@ static void ControlTask(void *arg)
     (void)arg;
 
     /* Starting guesses: tune live over UART */
-    PID_Config_t cfg = { .kp = 0.02f, .ki = 0.0f, .kd = 0.002f,
+    PID_Config_t cfg = { .kp = 0.08f, .ki = 0.15f, .kd = 0.01f,
                          .out_min = -1.0f, .out_max = 1.0f, .d_alpha = 0.3f };
     PID_State_t pid;
     Motor_t     motor;
